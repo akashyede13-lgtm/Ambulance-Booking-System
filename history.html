@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="css/styleconfirm.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css">
+    <title>Booking History - LifeMed</title>
+    <style>
+      .history-container {
+        width: 90%;
+        max-width: 1200px;
+        margin: 20px auto;
+        padding: 20px;
+      }
+      .history-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        padding: 20px;
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      }
+      .history-header h1 {
+        margin: 0;
+        color: #e50914;
+        font-size: 2em;
+      }
+      .back-btn {
+        background: #6c757d;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 5px;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .back-btn:hover {
+        background: #5a6268;
+      }
+      .bookings-list {
+        display: grid;
+        gap: 20px;
+      }
+      .booking-card {
+        background: white;
+        border-radius: 15px;
+        padding: 25px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+      }
+      .booking-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+      }
+      .booking-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid #f0f0f0;
+      }
+      .booking-id {
+        font-size: 1.2em;
+        font-weight: bold;
+        color: #e50914;
+      }
+      .booking-status {
+        background: #28a745;
+        color: white;
+        padding: 5px 15px;
+        border-radius: 20px;
+        font-size: 0.9em;
+        font-weight: bold;
+      }
+      .booking-details {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+        margin-bottom: 20px;
+      }
+      .detail-section {
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 8px;
+      }
+      .detail-section h4 {
+        margin: 0 0 10px 0;
+        color: #333;
+        font-size: 1em;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .detail-section h4 i {
+        color: #e50914;
+      }
+      .detail-item {
+        margin: 8px 0;
+        color: #666;
+      }
+      .detail-item strong {
+        color: #333;
+        margin-right: 8px;
+      }
+      .no-bookings {
+        text-align: center;
+        padding: 60px 20px;
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      }
+      .no-bookings i {
+        font-size: 4em;
+        color: #ccc;
+        margin-bottom: 20px;
+      }
+      .no-bookings h2 {
+        color: #666;
+        margin-bottom: 10px;
+      }
+      .no-bookings p {
+        color: #999;
+      }
+      .loading {
+        text-align: center;
+        padding: 60px 20px;
+        color: #666;
+      }
+      .loading i {
+        font-size: 3em;
+        animation: spin 1s linear infinite;
+      }
+      @keyframes spin {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+      }
+      .email-input-section {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        margin-bottom: 20px;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+      .email-input-section input {
+        flex: 1;
+        padding: 12px;
+        border: 2px solid #ddd;
+        border-radius: 8px;
+        font-size: 16px;
+      }
+      .email-input-section button {
+        padding: 12px 25px;
+        background: #e50914;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+        cursor: pointer;
+        font-weight: bold;
+      }
+      .email-input-section button:hover {
+        background: #c40813;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="history-container">
+      <div class="history-header">
+        <h1><i class="fas fa-history"></i> Booking History</h1>
+        <a href="index.html" class="back-btn">
+          <i class="fa fa-home"></i> Back to Home
+        </a>
+      </div>
+
+      <!-- Email input section (shown if not logged in) -->
+      <div id="emailInputSection" class="email-input-section" style="display:none;">
+        <input type="email" id="historyEmail" placeholder="Enter your email to view bookings" style="flex:1;">
+        <button onclick="loadBookings()">
+          <i class="fas fa-search"></i> View Bookings
+        </button>
+      </div>
+
+      <!-- Loading state -->
+      <div id="loadingState" class="loading" style="display:none;">
+        <i class="fas fa-spinner"></i>
+        <p>Loading your bookings...</p>
+      </div>
+
+      <!-- No bookings message -->
+      <div id="noBookings" class="no-bookings" style="display:none;">
+        <i class="fas fa-inbox"></i>
+        <h2>No Bookings Found</h2>
+        <p>You haven't made any bookings yet.</p>
+        <a href="info.html" style="display:inline-block; margin-top:20px; padding:12px 25px; background:#e50914; color:white; text-decoration:none; border-radius:8px;">
+          <i class="fas fa-ambulance"></i> Book Now
+        </a>
+      </div>
+
+      <!-- Bookings list -->
+      <div id="bookingsList" class="bookings-list"></div>
+    </div>
+
+    <script>
+      document.addEventListener('DOMContentLoaded', function(){
+        const useremail = sessionStorage.getItem('useremail');
+        
+        if(useremail){
+          // User is logged in, load bookings automatically
+          loadBookings(useremail);
+        } else {
+          // Show email input
+          document.getElementById('emailInputSection').style.display = 'flex';
+        }
+      });
+
+      async function loadBookings(email = null){
+        const emailToUse = email || document.getElementById('historyEmail').value.trim();
+        
+        if(!emailToUse){
+          alert('Please enter your email address');
+          return;
+        }
+
+        // Show loading
+        document.getElementById('loadingState').style.display = 'block';
+        document.getElementById('noBookings').style.display = 'none';
+        document.getElementById('bookingsList').innerHTML = '';
+        document.getElementById('emailInputSection').style.display = 'none';
+
+        try{
+          const res = await fetch(`http://127.0.0.1:8000/bookings?email=${encodeURIComponent(emailToUse)}`);
+          
+          if(!res.ok){
+            const e = await res.json().catch(()=>null);
+            throw new Error(e?.detail || 'Failed to fetch bookings');
+          }
+
+          const data = await res.json();
+          const bookings = data.bookings || [];
+
+          document.getElementById('loadingState').style.display = 'none';
+
+          if(bookings.length === 0){
+            document.getElementById('noBookings').style.display = 'block';
+            return;
+          }
+
+          // Display bookings (newest first)
+          const bookingsList = document.getElementById('bookingsList');
+          bookings.slice().reverse().forEach(booking => {
+            const card = createBookingCard(booking);
+            bookingsList.appendChild(card);
+          });
+
+        } catch(err){
+          console.error('Error loading bookings:', err);
+          document.getElementById('loadingState').style.display = 'none';
+          alert('Error loading bookings: ' + err.message);
+          document.getElementById('emailInputSection').style.display = 'flex';
+        }
+      }
+
+      function createBookingCard(booking){
+        const card = document.createElement('div');
+        card.className = 'booking-card';
+
+        const bookingDate = booking.date || 'N/A';
+        const ambulanceType = booking.ambulance_type || 'Standard';
+        const vehicle = booking.vehicle || 'N/A';
+        const driverName = booking.driver?.name || 'Not Assigned';
+        const driverPhone = booking.driver?.phone || 'N/A';
+        const patientName = booking.name || 'N/A';
+        const patientEmail = booking.email || 'N/A';
+        const patientPhone = booking.phone || 'N/A';
+        const hospital = booking.hospital || 'Not Specified';
+
+        card.innerHTML = `
+          <div class="booking-header">
+            <div class="booking-id">
+              <i class="fas fa-receipt"></i> Booking ID: ${booking.booking_id || 'N/A'}
+            </div>
+            <div class="booking-status">
+              <i class="fas fa-check-circle"></i> Confirmed
+            </div>
+          </div>
+          
+          <div class="booking-details">
+            <div class="detail-section">
+              <h4><i class="fas fa-user-injured"></i> Patient Details</h4>
+              <div class="detail-item"><strong>Name:</strong> ${patientName}</div>
+              <div class="detail-item"><strong>Email:</strong> ${patientEmail}</div>
+              <div class="detail-item"><strong>Phone:</strong> ${patientPhone}</div>
+              <div class="detail-item"><strong>Hospital:</strong> ${hospital}</div>
+            </div>
+
+            <div class="detail-section">
+              <h4><i class="fas fa-ambulance"></i> Ambulance Details</h4>
+              <div class="detail-item"><strong>Type:</strong> ${ambulanceType}</div>
+              <div class="detail-item"><strong>Vehicle:</strong> ${vehicle}</div>
+              <div class="detail-item"><strong>Rating:</strong> <i class="fas fa-star" style="color:#ffc107;"></i> 4.3/5</div>
+            </div>
+
+            <div class="detail-section">
+              <h4><i class="fas fa-user-md"></i> Driver Details</h4>
+              <div class="detail-item"><strong>Name:</strong> ${driverName}</div>
+              <div class="detail-item"><strong>Phone:</strong> ${driverPhone}</div>
+              <div class="detail-item"><strong>Status:</strong> <span style="color:#28a745;">Available</span></div>
+            </div>
+          </div>
+        `;
+
+        return card;
+      }
+    </script>
+  </body>
+</html>
